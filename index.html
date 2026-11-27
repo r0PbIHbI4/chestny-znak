@@ -53,6 +53,7 @@
       <p>Или выберите готовое фото.</p>
       <label for="photo">Фото с одним кодом Data Matrix</label>
       <p><input id="photo" type="file" accept="image/*"></p>
+      <button id="paste-photo" type="button">Вставить фото из буфера</button>
       <img id="photo-preview" alt="Выбранное фото этикетки" hidden>
       <p>Для загрузки распознавателя нужен интернет.</p>
     </section>
@@ -330,10 +331,7 @@
     }
   });
 
-  photo.addEventListener("change", async () => {
-    const file = photo.files[0];
-    if (!file) return;
-    photo.value = "";
+  async function scanPhoto(file) {
     photoPreview.hidden = true;
     if (photoUrl) URL.revokeObjectURL(photoUrl);
     photoUrl = URL.createObjectURL(file);
@@ -364,6 +362,36 @@
         ? "Не удалось прочитать фото. Проверьте соединение или попробуйте другое фото в JPEG или PNG."
         : error.message;
       setStatus(message, true);
+    }
+  }
+
+  photo.addEventListener("change", () => {
+    const file = photo.files[0];
+    photo.value = "";
+    if (file) scanPhoto(file);
+  });
+
+  document.addEventListener("paste", event => {
+    const image = Array.from(event.clipboardData?.files ?? []).find(file => file.type.startsWith("image/"));
+    if (!image) return;
+    event.preventDefault();
+    scanPhoto(image);
+  });
+
+  document.querySelector("#paste-photo").addEventListener("click", async () => {
+    const request = operation;
+    try {
+      const items = await navigator.clipboard.read();
+      for (const item of items) {
+        const type = item.types.find(value => value.startsWith("image/"));
+        if (!type) continue;
+        const image = await item.getType(type);
+        if (request === operation) scanPhoto(image);
+        return;
+      }
+      if (request === operation) setStatus("В буфере нет изображения. Скопируйте фото и попробуйте снова.", true);
+    } catch {
+      if (request === operation) setStatus("Нажмите Ctrl+V (на Mac — ⌘V), чтобы вставить фото, или выберите файл.", true);
     }
   });
 
