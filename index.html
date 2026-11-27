@@ -63,8 +63,6 @@
     <pre id="preview"></pre>
     <p id="separator-note">[GS] показывает положение разделителя. Используйте кнопку, чтобы скопировать код с символом ASCII 29.</p>
     <button id="copy">Скопировать код</button>
-    <button id="copy-message">Скопировать для мессенджера</button>
-    <p>После пересылки вставьте строку с [GS] в «Восстановить из текста».</p>
   </section>
   <section id="history" hidden aria-labelledby="history-title">
     <h2 id="history-title">История в этой вкладке</h2>
@@ -84,7 +82,6 @@
   const preview = document.querySelector("#preview");
   const separatorNote = document.querySelector("#separator-note");
   const copy = document.querySelector("#copy");
-  const copyMessage = document.querySelector("#copy-message");
   const historySection = document.querySelector("#history");
   const historyList = document.querySelector("#history-list");
   const recentCodes = [];
@@ -370,10 +367,9 @@
     }
   });
 
-  async function copyCode(forMessage) {
+  async function copyCode() {
     const request = operation;
-    const code = forMessage ? currentCode.replaceAll(GS, "[GS]") : currentCode;
-    const button = forMessage ? copyMessage : copy;
+    const code = currentCode;
     let copied = false;
     try {
       await navigator.clipboard.writeText(code);
@@ -392,17 +388,15 @@
         // Some browsers disable both clipboard APIs.
       } finally {
         clipboardField.remove();
-        button.focus();
+        copy.focus();
       }
     }
     if (request !== operation) return;
     if (!copied) setStatus("Браузер не разрешил копирование. Откройте страницу в другом браузере.", true);
-    else if (forMessage) setStatus("Строка с меткой [GS] скопирована для мессенджера.");
     else confirmCopy();
   }
 
-  copy.addEventListener("click", () => copyCode(false));
-  copyMessage.addEventListener("click", () => copyCode(true));
+  copy.addEventListener("click", copyCode);
 </script>
 </body>
 </html>
