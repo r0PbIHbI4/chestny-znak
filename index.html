@@ -9,9 +9,7 @@
     :root { color-scheme: light; --ink: #132c2a; --muted: #48615c; --line: #cbdad4; --accent: #145c4b; }
     body { margin: 0; background: radial-gradient(ellipse at top right, #d5ebe2, transparent 32rem), #f2f6f4; color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
     main { width: min(62rem, calc(100% - 2rem)); margin: clamp(1rem, 5vw, 4rem) auto; }
-    header { padding: clamp(1.4rem, 5vw, 3.25rem); margin-bottom: 1rem; border-radius: 1.5rem; color: #fff; background: linear-gradient(125deg, #102e2b, #1a5144); }
-    header p { max-width: 38rem; margin: 0; color: #d8ebe3; }
-    h1 { font-size: clamp(2rem, 5.5vw, 3.45rem); line-height: 1.08; letter-spacing: -.04em; margin: 0 0 .8rem; }
+    h1 { font-size: clamp(2rem, 5.5vw, 3.45rem); line-height: 1.08; letter-spacing: -.04em; margin: 0 0 1.25rem; }
     h2 { margin: 0 0 1rem; font-size: clamp(1.2rem, 2.5vw, 1.5rem); line-height: 1.25; letter-spacing: -.025em; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1rem; }
     section { min-width: 0; background: white; border: 1px solid var(--line); border-radius: 1.25rem; padding: clamp(1.1rem, 3vw, 1.65rem); box-shadow: 0 10px 30px #183e3110; }
@@ -47,10 +45,7 @@
 </head>
 <body>
 <main>
-  <header>
-    <h1>Сканер «Честного знака»</h1>
-    <p>Считайте Data Matrix камерой или с фото либо восстановите разделители в строке. Кадры и фото обрабатываются в браузере.</p>
-  </header>
+  <h1>Сканер «Честного знака»</h1>
   <div class="grid">
     <section aria-labelledby="text-title">
       <h2 id="text-title"><span class="icon" aria-hidden="true">≡</span>Восстановить из текста</h2>
