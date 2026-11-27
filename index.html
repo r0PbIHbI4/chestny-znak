@@ -21,6 +21,7 @@
     textarea { display: block; width: 100%; min-height: 8rem; padding: .85rem; margin: .4rem 0 1rem; resize: vertical; border: 1px solid #9eb5ac; border-radius: .65rem; background: #f7faf8; color: var(--ink); font-family: ui-monospace, monospace; }
     button, input::file-selector-button { background: var(--accent); color: white; border: 1px solid transparent; border-radius: .65rem; min-height: 2.75rem; padding: .55rem .9rem; cursor: pointer; font-weight: 650; }
     button:hover { background: #10473b; }
+    .icon { display: inline-grid; place-items: center; width: 1.3em; margin-inline-end: .3em; font-family: "Segoe UI Symbol", system-ui, sans-serif; font-size: 1.1em; vertical-align: -.02em; }
     :focus-visible { outline: 3px solid #b97122; outline-offset: 3px; }
     #paste-photo, #stop-camera, #clear-history, #history li button, input::file-selector-button { color: #154e40; background: #eaf4ee; border-color: #bdd6ca; }
     #paste-photo:hover, #stop-camera:hover, #clear-history:hover, #history li button:hover, input::file-selector-button:hover { background: #dceee3; }
@@ -52,7 +53,7 @@
   </header>
   <div class="grid">
     <section aria-labelledby="text-title">
-      <h2 id="text-title">Восстановить из текста</h2>
+      <h2 id="text-title"><span class="icon" aria-hidden="true">≡</span>Восстановить из текста</h2>
       <form id="repair-form">
         <label for="source">Код маркировки</label>
         <textarea id="source" rows="3" required spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
@@ -61,16 +62,16 @@
     </section>
     <section aria-labelledby="photo-title">
       <h2 id="photo-title">Считать Data Matrix</h2>
-      <button id="camera">Сканировать камерой</button>
+      <button id="camera"><span class="icon" aria-hidden="true">📷︎</span>Сканировать камерой</button>
       <div id="camera-view" hidden>
         <video id="camera-video" autoplay playsinline muted aria-label="Изображение с камеры"></video>
         <p id="camera-hint" role="status">Наведите камеру на одну этикетку.</p>
         <button id="stop-camera">Выключить камеру</button>
       </div>
       <div class="photo-options">
-        <label for="photo">Фото с одним кодом Data Matrix</label>
+        <label for="photo"><span class="icon" aria-hidden="true">▧</span>Фото с одним кодом Data Matrix</label>
         <p><input id="photo" type="file" accept="image/*"></p>
-        <button id="paste-photo" type="button">Вставить фото из буфера</button>
+        <button id="paste-photo" type="button"><span class="icon" aria-hidden="true">📋︎</span>Вставить фото из буфера</button>
         <img id="photo-preview" alt="Выбранное фото этикетки" hidden>
         <p class="hint">Для загрузки распознавателя нужен интернет.</p>
       </div>
@@ -81,7 +82,7 @@
     <h2 id="result-title">Готовый код</h2>
     <pre id="preview"></pre>
     <p id="separator-note">[GS] показывает положение разделителя. Используйте кнопку, чтобы скопировать код с символом ASCII 29.</p>
-    <button id="copy">Скопировать код</button>
+    <button id="copy"><span class="icon" aria-hidden="true">⧉</span><span id="copy-label">Скопировать код</span></button>
   </section>
   <section id="history" hidden aria-labelledby="history-title">
     <h2 id="history-title">История в этой вкладке</h2>
@@ -101,6 +102,7 @@
   const preview = document.querySelector("#preview");
   const separatorNote = document.querySelector("#separator-note");
   const copy = document.querySelector("#copy");
+  const copyLabel = document.querySelector("#copy-label");
   const historySection = document.querySelector("#history");
   const historyList = document.querySelector("#history-list");
   const recentCodes = [];
@@ -140,17 +142,17 @@
 
   function clearResult() {
     clearTimeout(copyLabelTimer);
-    copy.textContent = "Скопировать код";
+    copyLabel.textContent = "Скопировать код";
     result.hidden = true;
     currentCode = "";
   }
 
   function confirmCopy() {
     clearTimeout(copyLabelTimer);
-    copy.textContent = "Скопировано в буфер";
+    copyLabel.textContent = "Скопировано в буфер";
     setStatus("Код скопирован в буфер вместе с разделителями.");
     copyLabelTimer = setTimeout(() => {
-      copy.textContent = "Скопировать код";
+      copyLabel.textContent = "Скопировать код";
     }, 2200);
   }
 
