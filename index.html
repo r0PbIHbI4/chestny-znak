@@ -24,6 +24,9 @@
     mark { background: #ffe49a; color: #192d3e; }
     #status { min-height: 1.55em; }
     .error { color: #a12727; }
+    #history { margin-top: 1rem; }
+    #history li { margin: .5rem 0; overflow-wrap: anywhere; }
+    #history li button { margin-right: .5rem; }
   </style>
 </head>
 <body>
@@ -60,6 +63,13 @@
     <pre id="preview"></pre>
     <p id="separator-note">[GS] показывает положение разделителя. Используйте кнопку, чтобы скопировать код с символом ASCII 29.</p>
     <button id="copy">Скопировать код</button>
+    <button id="copy-message">Скопировать для мессенджера</button>
+    <p>После пересылки вставьте строку с [GS] в «Восстановить из текста».</p>
+  </section>
+  <section id="history" hidden aria-labelledby="history-title">
+    <h2 id="history-title">История в этой вкладке</h2>
+    <ol id="history-list"></ol>
+    <button id="clear-history">Очистить историю</button>
   </section>
 </main>
 <script>
@@ -74,6 +84,10 @@
   const preview = document.querySelector("#preview");
   const separatorNote = document.querySelector("#separator-note");
   const copy = document.querySelector("#copy");
+  const copyMessage = document.querySelector("#copy-message");
+  const historySection = document.querySelector("#history");
+  const historyList = document.querySelector("#history-list");
+  const recentCodes = [];
   const camera = document.querySelector("#camera");
   const cameraView = document.querySelector("#camera-view");
   const cameraVideo = document.querySelector("#camera-video");
@@ -94,10 +108,10 @@
 
   function restoreSeparators(input) {
     const value = input.trim().replace(/^\]d2/, "");
-    const short = /^(01\d{14}21(?:[!-~]{6}|[!-~]{13}))\x1D?(93[!-~]{4})$/.exec(value);
+    const short = /^(01\d{14}21(?:[!-~]{6}|[!-~]{13}))(?:\x1D|\[GS\])?(93[!-~]{4})$/.exec(value);
     if (short) return short.slice(1).join(GS);
 
-    const standard = /^(01\d{14}21[!-~]{13})\x1D?(91[!-~]{4})\x1D?(92[!-~]{44})$/.exec(value);
+    const standard = /^(01\d{14}21[!-~]{13})(?:\x1D|\[GS\])?(91[!-~]{4})(?:\x1D|\[GS\])?(92[!-~]{44})$/.exec(value);
     if (standard) return standard.slice(1).join(GS);
 
     throw new Error("Формат строки не распознан. Попробуйте считать код с фото.");
@@ -124,7 +138,7 @@
     }, 2200);
   }
 
-  function showResult(code, message) {
+  function showResult(code, message, remember = true) {
     currentCode = code;
     preview.replaceChildren();
     code.split(GS).forEach((part, index) => {
@@ -138,7 +152,37 @@
     separatorNote.hidden = !code.includes(GS);
     result.hidden = false;
     setStatus(message);
+    if (remember) {
+      const previous = recentCodes.indexOf(code);
+      if (previous !== -1) recentCodes.splice(previous, 1);
+      recentCodes.unshift(code);
+      if (recentCodes.length > 10) recentCodes.pop();
+      renderHistory();
+    }
   }
+
+  function renderHistory() {
+    historySection.hidden = recentCodes.length === 0;
+    historyList.replaceChildren(...recentCodes.map(code => {
+      const row = document.createElement("li");
+      const button = document.createElement("button");
+      button.textContent = "Открыть";
+      button.addEventListener("click", () => {
+        operation += 1;
+        closeCamera();
+        clearResult();
+        showResult(code, "Код из истории готов к копированию.", false);
+        copy.focus();
+      });
+      row.append(button, code.replaceAll(GS, "[GS]"));
+      return row;
+    }));
+  }
+
+  document.querySelector("#clear-history").addEventListener("click", () => {
+    recentCodes.length = 0;
+    renderHistory();
+  });
 
   function loadDecoder() {
     if (!decoderPromise) {
@@ -326,19 +370,21 @@
     }
   });
 
-  copy.addEventListener("click", async () => {
+  async function copyCode(forMessage) {
     const request = operation;
+    const code = forMessage ? currentCode.replaceAll(GS, "[GS]") : currentCode;
+    const button = forMessage ? copyMessage : copy;
+    let copied = false;
     try {
-      await navigator.clipboard.writeText(currentCode);
-      if (request === operation) confirmCopy();
+      await navigator.clipboard.writeText(code);
+      copied = true;
     } catch {
       if (request !== operation) return;
       const clipboardField = document.createElement("textarea");
-      clipboardField.value = currentCode;
+      clipboardField.value = code;
       clipboardField.readOnly = true;
       clipboardField.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none";
       document.body.append(clipboardField);
-      let copied = false;
       try {
         clipboardField.select();
         copied = document.execCommand("copy");
@@ -346,12 +392,17 @@
         // Some browsers disable both clipboard APIs.
       } finally {
         clipboardField.remove();
-        copy.focus();
+        button.focus();
       }
-      if (copied) confirmCopy();
-      else setStatus("Браузер не разрешил копирование. Откройте страницу в другом браузере.", true);
     }
-  });
+    if (request !== operation) return;
+    if (!copied) setStatus("Браузер не разрешил копирование. Откройте страницу в другом браузере.", true);
+    else if (forMessage) setStatus("Строка с меткой [GS] скопирована для мессенджера.");
+    else confirmCopy();
+  }
+
+  copy.addEventListener("click", () => copyCode(false));
+  copyMessage.addEventListener("click", () => copyCode(true));
 </script>
 </body>
 </html>
